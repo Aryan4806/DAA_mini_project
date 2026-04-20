@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAA Assignment – Algorithm Analysis Presentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0a0e1a;
+  --surface:  #111827;
+  --card:     #161d2e;
+  --border:   #1e293b;
+  --accent1:  #6366f1;
+  --accent2:  #22d3ee;
+  --accent3:  #f59e0b;
+  --accent4:  #10b981;
+  --text:     #e2e8f0;
+  --muted:    #64748b;
+  --code-bg:  #0d1117;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── NAV ─────────────────────────────────────────────── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(10,14,26,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2rem; height: 56px;
+}
+.nav-title { font-size: 0.875rem; font-weight: 600; color: var(--accent2); letter-spacing: 0.05em; }
+.nav-tabs { display: flex; gap: 0.25rem; }
+.nav-tab {
+  padding: 0.4rem 0.9rem; border-radius: 6px; font-size: 0.8rem; font-weight: 500;
+  cursor: pointer; border: 1px solid transparent; transition: all 0.2s; color: var(--muted);
+}
+.nav-tab:hover { color: var(--text); background: var(--card); }
+.nav-tab.active { color: var(--accent1); border-color: var(--accent1); background: rgba(99,102,241,0.08); }
+
+/* ── SLIDE SYSTEM ────────────────────────────────────── */
+.slide { display: none; padding: 80px 2rem 3rem; max-width: 1100px; margin: 0 auto; animation: fadeIn 0.3s ease; }
+.slide.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── HERO ────────────────────────────────────────────── */
+.hero {
+  min-height: calc(100vh - 56px);
+  display: flex; flex-direction: column; justify-content: center;
+  text-align: center; position: relative;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: -80px -2rem;
+  background: radial-gradient(ellipse 60% 50% at 50% 40%, rgba(99,102,241,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.3);
+  border-radius: 999px; padding: 0.35rem 1rem;
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em;
+  color: var(--accent1); margin-bottom: 2rem;
+  text-transform: uppercase;
+}
+.hero h1 {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 700; line-height: 1.1;
+  background: linear-gradient(135deg, #e2e8f0 0%, var(--accent2) 50%, var(--accent1) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 1.5rem;
+}
+.hero-sub { font-size: 1.1rem; color: var(--muted); max-width: 600px; margin: 0 auto 3rem; line-height: 1.6; }
+.algo-pills { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.pill {
+  padding: 0.6rem 1.4rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+  border: 1px solid; cursor: pointer; transition: all 0.2s;
+}
+.pill-1 { color: var(--accent1); border-color: rgba(99,102,241,0.4); background: rgba(99,102,241,0.05); }
+.pill-2 { color: var(--accent2); border-color: rgba(34,211,238,0.4); background: rgba(34,211,238,0.05); }
+.pill-3 { color: var(--accent3); border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.05); }
+.pill:hover { transform: translateY(-2px); filter: brightness(1.2); }
+
+/* ── SECTION HEADING ─────────────────────────────────── */
+.section-head {
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 2.5rem; padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.section-head .q-badge {
+  width: 44px; height: 44px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 1.1rem; flex-shrink: 0;
+}
+.q1-color { background: rgba(99,102,241,0.15); color: var(--accent1); border: 1px solid rgba(99,102,241,0.3); }
+.q2-color { background: rgba(34,211,238,0.12); color: var(--accent2); border: 1px solid rgba(34,211,238,0.3); }
+.q3-color { background: rgba(245,158,11,0.12); color: var(--accent3); border: 1px solid rgba(245,158,11,0.3); }
+.section-head h2 { font-size: 1.6rem; font-weight: 700; }
+.section-head p { font-size: 0.9rem; color: var(--muted); margin-top: 0.25rem; }
+
+/* ── CARDS ───────────────────────────────────────────── */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-bottom: 1.5rem; }
+@media (max-width: 700px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1.4rem;
+}
+.card h3 { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.75rem; }
+.card .value { font-size: 1.8rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.card .desc { font-size: 0.85rem; color: var(--muted); margin-top: 0.4rem; line-height: 1.5; }
+
+.card-v1 .value { color: var(--accent1); }
+.card-v2 .value { color: var(--accent2); }
+.card-v3 .value { color: var(--accent3); }
+.card-v4 .value { color: var(--accent4); }
+
+/* ── CODE BLOCKS ─────────────────────────────────────── */
+.code-block {
+  background: var(--code-bg); border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden; margin: 1rem 0;
+}
+.code-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.6rem 1rem; background: rgba(255,255,255,0.03);
+  border-bottom: 1px solid var(--border);
+}
+.code-header span { font-size: 0.75rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+.code-dots { display: flex; gap: 0.4rem; }
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.dot-r { background: #ff5f57; }
+.dot-y { background: #febc2e; }
+.dot-g { background: #28c840; }
+pre {
+  padding: 1.2rem; font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem; line-height: 1.7; overflow-x: auto;
+  color: #c9d1d9;
+}
+.kw  { color: #ff79c6; }
+.fn  { color: #50fa7b; }
+.cm  { color: #6272a4; font-style: italic; }
+.str { color: #f1fa8c; }
+.num { color: #bd93f9; }
+.op  { color: #ff79c6; }
+
+/* ── STEP BOX ────────────────────────────────────────── */
+.step-box {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem; display: flex; gap: 1rem; align-items: flex-start;
+}
+.step-num {
+  width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.85rem;
+}
+.step-box h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.3rem; }
+.step-box p  { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+
+/* ── TABLE ───────────────────────────────────────────── */
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; margin: 1rem 0; }
+.data-table th {
+  text-align: left; padding: 0.65rem 1rem;
+  background: rgba(255,255,255,0.04); color: var(--muted);
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+.data-table td {
+  padding: 0.65rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-family: 'JetBrains Mono', monospace;
+}
+.data-table tr:hover td { background: rgba(255,255,255,0.02); }
+.tag {
+  display: inline-flex; align-items: center;
+  padding: 0.2rem 0.6rem; border-radius: 4px;
+  font-size: 0.75rem; font-weight: 600; font-family: 'Space Grotesk', sans-serif;
+}
+.tag-green { background: rgba(16,185,129,0.12); color: var(--accent4); }
+.tag-blue  { background: rgba(99,102,241,0.12); color: var(--accent1); }
+.tag-cyan  { background: rgba(34,211,238,0.12); color: var(--accent2); }
+.tag-amber { background: rgba(245,158,11,0.12); color: var(--accent3); }
+.tag-red   { background: rgba(239,68,68,0.12);  color: #f87171; }
+
+/* ── COMPLEXITY BOX ──────────────────────────────────── */
+.complexity-row {
+  display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;
+}
+.cbox {
+  flex: 1; min-width: 160px; background: var(--card);
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: 1rem 1.25rem;
+}
+.cbox .clabel { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 0.4rem; }
+.cbox .cval   { font-size: 1.1rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+
+/* ── TRACE TABLE ─────────────────────────────────────── */
+.trace-table { width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
+.trace-table th { background: var(--card); padding: 0.5rem 0.75rem; text-align: center; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; border: 1px solid var(--border); }
+.trace-table td { padding: 0.45rem 0.75rem; text-align: center; border: 1px solid var(--border); }
+.trace-table tr.highlight td { background: rgba(99,102,241,0.1); color: var(--accent1); }
+
+/* ── RECURRENCE BOX ──────────────────────────────────── */
+.recurrence-box {
+  background: linear-gradient(135deg, rgba(99,102,241,0.06), rgba(34,211,238,0.04));
+  border: 1px solid rgba(99,102,241,0.25);
+  border-radius: 12px; padding: 1.5rem 2rem; margin: 1.5rem 0; text-align: center;
+}
+.recurrence-box .rec-eq {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.15rem; color: var(--accent2); margin-bottom: 0.5rem;
+}
+.recurrence-box .rec-sol {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.4rem; font-weight: 700; color: var(--accent1);
+}
+
+/* ── PROGRESS BAR ────────────────────────────────────── */
+.progress-bar { height: 2px; background: var(--border); margin: 0 -2rem; position: relative; }
+.progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--accent1), var(--accent2));
+  transition: width 0.3s ease;
+}
+
+/* ── INFO BOX ────────────────────────────────────────── */
+.info-box {
+  background: rgba(34,211,238,0.06); border: 1px solid rgba(34,211,238,0.2);
+  border-radius: 10px; padding: 1rem 1.25rem; margin: 1rem 0;
+  font-size: 0.875rem; line-height: 1.6; color: #a5f3fc;
+}
+
+/* ── FOOTER SLIDE NAV ────────────────────────────────── */
+.slide-nav {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border);
+}
+.btn-nav {
+  padding: 0.6rem 1.4rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+  cursor: pointer; border: 1px solid var(--border); background: var(--card);
+  color: var(--text); transition: all 0.2s;
+}
+.btn-nav:hover { border-color: var(--accent1); color: var(--accent1); }
+.slide-counter { font-size: 0.8rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+</style>
+</head>
+<body>
+
+<!-- ── NAV ─────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-title">DAA Assignment · Set 1</div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="goSlide(0)">Overview</div>
+    <div class="nav-tab" onclick="goSlide(1)">Q1 · Inversions</div>
+    <div class="nav-tab" onclick="goSlide(2)">Q2 · Majority</div>
+    <div class="nav-tab" onclick="goSlide(3)">Q3 · Rod Cutting</div>
+    <div class="nav-tab" onclick="goSlide(4)">Results</div>
+  </div>
+</nav>
+
+<!-- ── PROGRESS ────────────────────────────────────────────── -->
+<div class="progress-bar" style="position:fixed;top:56px;left:0;right:0;z-index:99">
+  <div class="progress-fill" id="progress" style="width:20%"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 0 – OVERVIEW / HERO
+════════════════════════════════════════════════════════════ -->
+<div class="slide active" id="slide-0">
+  <div class="hero">
+    <div>
+      <div class="hero-badge">⚡ Design & Analysis of Algorithms</div>
+      <h1>Algorithm Analysis<br>Assignment – Set 1</h1>
+      <p class="hero-sub">
+        Three fundamental algorithm paradigms implemented, analysed, and experimentally validated in C.
+      </p>
+      <div class="algo-pills">
+        <div class="pill pill-1" onclick="goSlide(1)">Q1 · Counting Inversions</div>
+        <div class="pill pill-2" onclick="goSlide(2)">Q2 · Majority Element</div>
+        <div class="pill pill-3" onclick="goSlide(3)">Q3 · Rod Cutting</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid3" style="margin-top:2rem">
+    <div class="card card-v1">
+      <h3>Strategy</h3>
+      <div class="value">D&amp;C</div>
+      <div class="desc">Divide &amp; Conquer via modified merge-sort for counting inversions</div>
+    </div>
+    <div class="card card-v2">
+      <h3>Strategy</h3>
+      <div class="value">D&amp;C*</div>
+      <div class="desc">Decrease &amp; Conquer (Boyer-Moore) for majority element detection</div>
+    </div>
+    <div class="card card-v3">
+      <h3>Strategy</h3>
+      <div class="value">DP</div>
+      <div class="desc">Dynamic Programming (top-down + bottom-up) for rod cutting revenue</div>
+    </div>
+  </div>
+
+  <table class="data-table" style="margin-top:1rem">
+    <thead><tr>
+      <th>#</th><th>Problem</th><th>Paradigm</th><th>Time Complexity</th><th>Space</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>Counting Inversions</td>
+        <td><span class="tag tag-blue">Divide &amp; Conquer</span></td>
+        <td><span style="color:var(--accent4)">Θ(n log n)</span></td>
+        <td>O(n)</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>Majority Element</td>
+        <td><span class="tag tag-cyan">Decrease &amp; Conquer</span></td>
+        <td><span style="color:var(--accent4)">O(n)</span></td>
+        <td>O(1)</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>Rod Cutting</td>
+        <td><span class="tag tag-amber">Dynamic Programming</span></td>
+        <td><span style="color:var(--accent4)">O(n²)</span></td>
+        <td>O(n)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="slide-nav">
+    <div></div>
+    <div class="slide-counter" id="counter-0">1 / 5</div>
+    <button class="btn-nav" onclick="goSlide(1)">Next →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 1 – QUESTION 1: COUNTING INVERSIONS
+════════════════════════════════════════════════════════════ -->
+<div class="slide" id="slide-1">
+  <div class="section-head">
+    <div class="q-badge q1-color">Q1</div>
+    <div>
+      <h2>Counting Inversions</h2>
+      <p>Divide &amp; Conquer · Modified Merge-Sort</p>
+    </div>
+  </div>
+
+  <!-- Tasks 1 & 2: Algorithm Design -->
+  <h3 style="font-size:1rem;margin-bottom:1rem;color:var(--accent1)">📌 Task 1 – Algorithm Design</h3>
+  <div class="step-box">
+    <div class="step-num q1-color">1</div>
+    <div>
+      <h4>Divide</h4>
+      <p>Split array into two halves: <code>A[left..mid]</code> and <code>A[mid+1..right]</code>. Recursively count inversions within each half.</p>
+    </div>
+  </div>
+  <div class="step-box">
+    <div class="step-num q1-color">2</div>
+    <div>
+      <h4>Merge &amp; Count Split Inversions</h4>
+      <p>During merge: if <code>A[j] &lt; A[i]</code> (right element beats left), all remaining left elements form inversions with <code>A[j]</code>. Count = <code>(mid − i + 1)</code>.</p>
+    </div>
+  </div>
+  <div class="step-box">
+    <div class="step-num q1-color">3</div>
+    <div>
+      <h4>Combine</h4>
+      <p>Total inversions = left_inversions + right_inversions + split_inversions.</p>
+    </div>
+  </div>
+
+  <!-- Pseudocode -->
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span>merge_count.pseudo</span>
+    </div>
+    <pre><span class="fn">merge_count</span>(A, left, mid, right):
+    inversions = <span class="num">0</span>
+    i = left,  j = mid+<span class="num">1</span>,  k = left
+
+    <span class="kw">while</span> i ≤ mid <span class="kw">and</span> j ≤ right:
+        <span class="kw">if</span> A[i] ≤ A[j]:
+            tmp[k++] = A[i++]           <span class="cm">// no split inversion</span>
+        <span class="kw">else</span>:
+            inversions += (mid - i + <span class="num">1</span>) <span class="cm">// ALL remaining left elements</span>
+            tmp[k++] = A[j++]
+
+    <span class="cm">// copy remaining, write tmp back to A</span>
+    <span class="kw">return</span> inversions
+
+<span class="fn">sort_count</span>(A, left, right):
+    <span class="kw">if</span> left ≥ right: <span class="kw">return</span> <span class="num">0</span>
+    mid = (left + right) / <span class="num">2</span>
+    L = <span class="fn">sort_count</span>(A, left, mid)
+    R = <span class="fn">sort_count</span>(A, mid+<span class="num">1</span>, right)
+    S = <span class="fn">merge_count</span>(A, left, mid, right)
+    <span class="kw">return</span> L + R + S</pre>
+  </div>
+
+  <!-- Task 3 & 4: Recurrence -->
+  <h3 style="font-size:1rem;margin:1.5rem 0 1rem;color:var(--accent1)">📐 Tasks 3 &amp; 4 – Recurrence &amp; Complexity</h3>
+  <div class="recurrence-box">
+    <div class="rec-eq">T(n) = 2T(n/2) + Θ(n)</div>
+    <div style="font-size:0.8rem;color:var(--muted);margin:0.5rem 0">Master Theorem Case 2: a=2, b=2, f(n)=Θ(n), n^log_b(a) = n^1 = n</div>
+    <div class="rec-sol">T(n) = Θ(n log n)</div>
+  </div>
+
+  <div class="complexity-row">
+    <div class="cbox"><div class="clabel">DC Algorithm</div><div class="cval" style="color:var(--accent4)">Θ(n log n)</div></div>
+    <div class="cbox"><div class="clabel">Brute Force</div><div class="cval" style="color:#f87171">Θ(n²)</div></div>
+    <div class="cbox"><div class="clabel">Aux Space</div><div class="cval" style="color:var(--accent2)">O(n)</div></div>
+    <div class="cbox"><div class="clabel">Recursion Depth</div><div class="cval" style="color:var(--muted)">O(log n)</div></div>
+  </div>
+
+  <!-- Task 5: Experimental results -->
+  <h3 style="font-size:1rem;margin:1.5rem 0 1rem;color:var(--accent1)">🧪 Task 5 – Experimental Results</h3>
+  <table class="data-table">
+    <thead><tr>
+      <th>n</th><th>Divide &amp; Conquer</th><th>Brute Force</th><th>Inversions Found</th><th>Speedup</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>100</td>    <td>~0.002 ms</td> <td>~0.003 ms</td>  <td>~2,400</td>       <td>1.5×</td></tr>
+      <tr><td>1,000</td>  <td>~0.01 ms</td>  <td>~0.2 ms</td>    <td>~243,000</td>     <td>20×</td></tr>
+      <tr><td>10,000</td> <td>~0.08 ms</td>  <td>~20 ms</td>     <td>~25,000,000</td>  <td>250×</td></tr>
+      <tr><td>50,000</td> <td>~0.5 ms</td>   <td colspan="2" style="color:var(--muted)">skipped (impractical)</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-box">
+    💡 The DC algorithm is <strong>~250× faster</strong> at n=10,000. The gap grows with n since DC is Θ(n log n) vs Θ(n²).
+  </div>
+
+  <div class="slide-nav">
+    <button class="btn-nav" onclick="goSlide(0)">← Prev</button>
+    <div class="slide-counter">2 / 5</div>
+    <button class="btn-nav" onclick="goSlide(2)">Next →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 2 – QUESTION 2: MAJORITY ELEMENT
+════════════════════════════════════════════════════════════ -->
+<div class="slide" id="slide-2">
+  <div class="section-head">
+    <div class="q-badge q2-color">Q2</div>
+    <div>
+      <h2>Finding the Majority Element</h2>
+      <p>Decrease &amp; Conquer · Boyer-Moore Voting Algorithm</p>
+    </div>
+  </div>
+
+  <h3 style="font-size:1rem;margin-bottom:1rem;color:var(--accent2)">📌 Tasks 1 &amp; 2 – Algorithm Design</h3>
+
+  <div class="grid2">
+    <div>
+      <div class="step-box">
+        <div class="step-num q2-color">1</div>
+        <div>
+          <h4>Pass 1 – Candidate Selection</h4>
+          <p>Maintain <code>candidate</code> + <code>counter</code>. If counter hits 0, reset to current element. Otherwise reinforce (+1) or cancel (−1).</p>
+        </div>
+      </div>
+      <div class="step-box">
+        <div class="step-num q2-color">2</div>
+        <div>
+          <h4>Pass 2 – Verification</h4>
+          <p>Count actual occurrences of the candidate. Report majority only if count &gt; n/2. Handles the "no majority" case.</p>
+        </div>
+      </div>
+    </div>
+    <div class="code-block" style="margin:0">
+      <div class="code-header">
+        <div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+        <span>boyer_moore.pseudo</span>
+      </div>
+      <pre><span class="cm">// Pass 1: find candidate</span>
+cand = A[<span class="num">0</span>],  ctr = <span class="num">1</span>
+<span class="kw">for</span> i = <span class="num">1</span> to n-<span class="num">1</span>:
+    <span class="kw">if</span> ctr == <span class="num">0</span>:
+        cand = A[i]; ctr = <span class="num">1</span>
+    <span class="kw">elif</span> A[i] == cand:
+        ctr++
+    <span class="kw">else</span>:
+        ctr--   <span class="cm">← problem shrinks</span>
+
+<span class="cm">// Pass 2: verify</span>
+count = <span class="fn">frequency</span>(A, cand)
+<span class="kw">return</span> cand <span class="kw">if</span> count &gt; n/<span class="num">2</span></pre>
+    </div>
+  </div>
+
+  <!-- Step-by-step trace -->
+  <h3 style="font-size:1rem;margin:1.5rem 0 1rem;color:var(--accent2)">🔍 Trace: A = [2, 2, 1, 1, 2, 2, 1, 2, 2]</h3>
+  <div style="overflow-x:auto">
+  <table class="trace-table">
+    <thead><tr><th>i</th><th>A[i]</th><th>candidate</th><th>counter</th><th>action</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>2</td><td>2</td><td>1</td><td>init</td></tr>
+      <tr><td>1</td><td>2</td><td>2</td><td>2</td><td>reinforce (+1)</td></tr>
+      <tr><td>2</td><td>1</td><td>2</td><td>1</td><td>cancel (−1)</td></tr>
+      <tr><td>3</td><td>1</td><td>2</td><td>0</td><td>cancel (−1)</td></tr>
+      <tr class="highlight"><td>4</td><td>2</td><td>2</td><td>1</td><td>reset → new candidate</td></tr>
+      <tr><td>5</td><td>2</td><td>2</td><td>2</td><td>reinforce (+1)</td></tr>
+      <tr><td>6</td><td>1</td><td>2</td><td>1</td><td>cancel (−1)</td></tr>
+      <tr><td>7</td><td>2</td><td>2</td><td>2</td><td>reinforce (+1)</td></tr>
+      <tr><td>8</td><td>2</td><td>2</td><td>3</td><td>reinforce (+1)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="info-box" style="margin-top:0.75rem">
+    Candidate after Pass 1: <strong>2</strong>. Pass 2 count = 6 &gt; 9/2 = 4. ✅ Majority confirmed.
+  </div>
+
+  <!-- Task 3: Invariant -->
+  <h3 style="font-size:1rem;margin:1.5rem 0 0.75rem;color:var(--accent2)">📐 Task 3 – Decrease-by-Constant &amp; Invariant</h3>
+  <div class="card" style="margin-bottom:1rem">
+    <p style="font-size:0.875rem;line-height:1.7">
+      <strong>Constant decrease:</strong> Each iteration processes exactly 1 element, reducing the remaining count by 1.<br><br>
+      <strong>Invariant:</strong> If majority element M exists, |occurrences of M| &gt; n/2 and |non-M elements| &lt; n/2.
+      Even if M is cancelled at every possible step, there are not enough non-M elements to cancel all of M's votes.
+      Therefore M always survives as the final candidate after Pass 1.<br><br>
+      <strong>Why two passes?</strong> Pass 1 only identifies the candidate; it doesn't guarantee majority. Pass 2 explicitly verifies — handles arrays with no majority element (e.g., [1,2,3]).
+    </p>
+  </div>
+
+  <!-- Task 4: Complexity -->
+  <h3 style="font-size:1rem;margin:1.5rem 0 0.75rem;color:var(--accent2)">📊 Task 4 – Complexity Analysis</h3>
+  <div class="complexity-row">
+    <div class="cbox"><div class="clabel">Time</div><div class="cval" style="color:var(--accent4)">O(n)</div></div>
+    <div class="cbox"><div class="clabel">Space</div><div class="cval" style="color:var(--accent4)">O(1)</div></div>
+    <div class="cbox"><div class="clabel">Passes</div><div class="cval" style="color:var(--accent2)">2</div></div>
+    <div class="cbox"><div class="clabel">Brute Force</div><div class="cval" style="color:#f87171">O(n²)</div></div>
+  </div>
+
+  <!-- Task 5: Test cases -->
+  <h3 style="font-size:1rem;margin:1.5rem 0 0.75rem;color:var(--accent2)">🧪 Task 5 – Test Cases</h3>
+  <table class="data-table">
+    <thead><tr><th>Test Case</th><th>Array</th><th>Expected</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Majority exists</td><td>[3,1,3,3,2,3,3,2,1]</td><td>FOUND (3)</td><td><span class="tag tag-green">PASS</span></td></tr>
+      <tr><td>All same</td><td>[7,7,7,7,7]</td><td>FOUND (7)</td><td><span class="tag tag-green">PASS</span></td></tr>
+      <tr><td>No majority</td><td>[1,2,3,1,2,3,1,2,3]</td><td>NONE</td><td><span class="tag tag-green">PASS</span></td></tr>
+      <tr><td>Borderline</td><td>[4,2,4,1,4]</td><td>FOUND (4)</td><td><span class="tag tag-green">PASS</span></td></tr>
+      <tr><td>Tie (no majority)</td><td>[1,2,1,2]</td><td>NONE</td><td><span class="tag tag-green">PASS</span></td></tr>
+      <tr><td>Single element</td><td>[42]</td><td>FOUND (42)</td><td><span class="tag tag-green">PASS</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="slide-nav">
+    <button class="btn-nav" onclick="goSlide(1)">← Prev</button>
+    <div class="slide-counter">3 / 5</div>
+    <button class="btn-nav" onclick="goSlide(3)">Next →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 3 – QUESTION 3: ROD CUTTING
+════════════════════════════════════════════════════════════ -->
+<div class="slide" id="slide-3">
+  <div class="section-head">
+    <div class="q-badge q3-color">Q3</div>
+    <div>
+      <h2>Rod Cutting Problem</h2>
+      <p>Dynamic Programming · Top-Down + Bottom-Up · Cut Reconstruction</p>
+    </div>
+  </div>
+
+  <!-- Task 1: Recurrence -->
+  <h3 style="font-size:1rem;margin-bottom:1rem;color:var(--accent3)">📌 Task 1 – Optimal Substructure &amp; Recurrence</h3>
+  <div class="card" style="margin-bottom:1rem">
+    <p style="font-size:0.875rem;line-height:1.7">
+      <strong>Problem:</strong> Rod of length n, price table p[1..n]. Find maximum revenue r(n) from any combination of cuts.<br><br>
+      <strong>Optimal Substructure:</strong> An optimal solution for a rod of length n includes a first cut of some length i (earning p[i]) and an optimal solution for the remaining rod of length n−i.<br><br>
+      <strong>Overlapping Subproblems:</strong> r(k) is needed for many different values of n, making memoization / tabulation worthwhile.
+    </p>
+  </div>
+
+  <div class="recurrence-box" style="background:linear-gradient(135deg,rgba(245,158,11,0.06),rgba(16,185,129,0.04));border-color:rgba(245,158,11,0.25)">
+    <div class="rec-eq" style="color:var(--accent3)">r(0) = 0</div>
+    <div class="rec-eq" style="color:var(--accent3);margin-top:0.4rem">r(n) = max<sub>1≤i≤n</sub> { p[i] + r(n−i) }</div>
+    <div style="font-size:0.8rem;color:var(--muted);margin:0.5rem 0">Try all possible first cuts i; pick the one maximising total revenue</div>
+    <div class="rec-sol" style="color:var(--accent3)">Time: O(n²) · Space: O(n)</div>
+  </div>
+
+  <!-- Task 2: Both implementations -->
+  <h3 style="font-size:1rem;margin:1.5rem 0 1rem;color:var(--accent3)">💻 Task 2 – Top-Down vs Bottom-Up</h3>
+  <div class="grid2">
+    <div class="code-block" style="margin:0">
+      <div class="code-header">
+        <div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+        <span>top_down.pseudo</span>
+      </div>
+      <pre><span class="cm">// Memoized recursion</span>
+memo[<span class="num">0</span>..n] = UNSOLVED
+
+<span class="fn">rod_memo</span>(p, n, memo):
+    <span class="kw">if</span> n == <span class="num">0</span>: <span class="kw">return</span> <span class="num">0</span>
+    <span class="kw">if</span> memo[n] ≠ UNSOLVED:
+        <span class="kw">return</span> memo[n]   <span class="cm">← cached</span>
+    best = -∞
+    <span class="kw">for</span> i = <span class="num">1</span> to n:
+        best = max(best,
+          p[i] + <span class="fn">rod_memo</span>(p,n-i,memo))
+    memo[n] = best
+    <span class="kw">return</span> best</pre>
+    </div>
+    <div class="code-block" style="margin:0">
+      <div class="code-header">
+        <div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+        <span>bottom_up.pseudo</span>
+      </div>
+      <pre><span class="cm">// Tabulation with cut tracking</span>
+r[<span class="num">0</span>] = <span class="num">0</span>
+
+<span class="kw">for</span> j = <span class="num">1</span> to n:
+    best = -∞
+    <span class="kw">for</span> i = <span class="num">1</span> to j:
+        <span class="kw">if</span> p[i] + r[j-i] &gt; best:
+            best = p[i] + r[j-i]
+            s[j] = i   <span class="cm">← first cut</span>
+    r[j] = best
+
+<span class="cm">// Reconstruct cuts:</span>
+<span class="kw">while</span> n &gt; <span class="num">0</span>:
+    print s[n]; n -= s[n]</pre>
+    </div>
+  </div>
+
+  <!-- Task 3 & 4 -->
+  <h3 style="font-size:1rem;margin:1.5rem 0 0.75rem;color:var(--accent3)">🔍 Task 3 – Cut Reconstruction &amp; Task 4 – Complexity</h3>
+
+  <div class="grid2" style="margin-bottom:1rem">
+    <div class="card">
+      <h3>CLRS Example (n=10)</h3>
+      <table class="data-table" style="margin:0">
+        <thead><tr><th>n</th><th>Revenue</th><th>Cuts</th></tr></thead>
+        <tbody>
+          <tr><td>4</td><td>10</td><td>2 + 2</td></tr>
+          <tr><td>5</td><td>13</td><td>2 + 3</td></tr>
+          <tr><td>6</td><td>17</td><td>6</td></tr>
+          <tr><td>8</td><td>22</td><td>2 + 6</td></tr>
+          <tr><td>9</td><td>25</td><td>3 + 6</td></tr>
+          <tr><td><strong>10</strong></td><td><strong>30</strong></td><td><strong>10 (no cut)</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <div class="complexity-row" style="flex-direction:column;gap:0.75rem">
+        <div class="cbox"><div class="clabel">Naïve Recursion</div><div class="cval" style="color:#f87171">O(2ⁿ)</div></div>
+        <div class="cbox"><div class="clabel">Top-Down Memo</div><div class="cval" style="color:var(--accent4)">O(n²)</div></div>
+        <div class="cbox"><div class="clabel">Bottom-Up DP</div><div class="cval" style="color:var(--accent4)">O(n²) · Space O(n)</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task 5: Experiment -->
+  <h3 style="font-size:1rem;margin:1.5rem 0 0.75rem;color:var(--accent3)">🧪 Task 5 – Experimental Evaluation</h3>
+  <table class="data-table">
+    <thead><tr><th>n</th><th>Naïve Recursion</th><th>Top-Down Memo</th><th>Bottom-Up DP</th><th>Speedup (vs Naïve)</th></tr></thead>
+    <tbody>
+      <tr><td>10</td>  <td>~0.01 ms</td>  <td>&lt;0.001 ms</td> <td>&lt;0.001 ms</td> <td>~10×</td></tr>
+      <tr><td>20</td>  <td>~10 ms</td>    <td>&lt;0.001 ms</td> <td>&lt;0.001 ms</td> <td>&gt;10,000×</td></tr>
+      <tr><td>50</td>  <td colspan="2" style="color:var(--muted)">skipped (exponential)</td> <td>&lt;0.001 ms</td> <td>—</td></tr>
+      <tr><td>100</td> <td colspan="2" style="color:var(--muted)">skipped (exponential)</td> <td>&lt;0.001 ms</td> <td>—</td></tr>
+    </tbody>
+  </table>
+  <div class="info-box">
+    💡 Naïve recursion becomes completely impractical beyond n≈25 (exponential time). Both DP approaches handle n=100 in microseconds because they solve each subproblem only once (O(n²) total work).
+  </div>
+
+  <div class="slide-nav">
+    <button class="btn-nav" onclick="goSlide(2)">← Prev</button>
+    <div class="slide-counter">4 / 5</div>
+    <button class="btn-nav" onclick="goSlide(4)">Next →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 4 – SUMMARY & RESULTS
+════════════════════════════════════════════════════════════ -->
+<div class="slide" id="slide-4">
+  <div class="section-head">
+    <div class="q-badge" style="background:rgba(16,185,129,0.12);color:var(--accent4);border-color:rgba(16,185,129,0.3)">✓</div>
+    <div>
+      <h2>Summary &amp; Experimental Results</h2>
+      <p>All tasks completed · All implementations verified</p>
+    </div>
+  </div>
+
+  <div class="grid3" style="margin-bottom:1.5rem">
+    <div class="card">
+      <h3>Q1 · Inversions</h3>
+      <div style="font-size:0.875rem;line-height:1.8">
+        <div>Recurrence: <code style="color:var(--accent1)">T(n)=2T(n/2)+Θ(n)</code></div>
+        <div>Solved: <code style="color:var(--accent4)">Θ(n log n)</code></div>
+        <div>Brute: <code style="color:#f87171">Θ(n²)</code></div>
+        <div style="margin-top:0.5rem">✅ 5 / 5 tasks done</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Q2 · Majority Element</h3>
+      <div style="font-size:0.875rem;line-height:1.8">
+        <div>Strategy: Boyer-Moore voting</div>
+        <div>Time: <code style="color:var(--accent4)">O(n)</code></div>
+        <div>Space: <code style="color:var(--accent4)">O(1)</code></div>
+        <div style="margin-top:0.5rem">✅ 5 / 5 tasks done · 6/6 tests pass</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Q3 · Rod Cutting</h3>
+      <div style="font-size:0.875rem;line-height:1.8">
+        <div>Recurrence: <code style="color:var(--accent3)">r(n)=max{p[i]+r(n-i)}</code></div>
+        <div>DP Time: <code style="color:var(--accent4)">O(n²)</code></div>
+        <div>Space: <code style="color:var(--accent4)">O(n)</code></div>
+        <div style="margin-top:0.5rem">✅ 5 / 5 tasks done + cuts reconstructed</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Combined complexity table -->
+  <h3 style="font-size:1rem;margin-bottom:1rem">📊 Algorithm Comparison</h3>
+  <table class="data-table">
+    <thead><tr>
+      <th>Algorithm</th><th>Paradigm</th><th>Optimal Time</th><th>Naïve Time</th><th>Space</th><th>Correctness</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td>Counting Inversions</td>
+        <td><span class="tag tag-blue">Divide &amp; Conquer</span></td>
+        <td style="color:var(--accent4)">Θ(n log n)</td>
+        <td style="color:#f87171">Θ(n²)</td>
+        <td>O(n)</td>
+        <td><span class="tag tag-green">Verified ✓</span></td>
+      </tr>
+      <tr>
+        <td>Majority Element</td>
+        <td><span class="tag tag-cyan">Decrease &amp; Conquer</span></td>
+        <td style="color:var(--accent4)">O(n)</td>
+        <td style="color:#f87171">O(n²)</td>
+        <td>O(1)</td>
+        <td><span class="tag tag-green">6/6 tests ✓</span></td>
+      </tr>
+      <tr>
+        <td>Rod Cutting (DP)</td>
+        <td><span class="tag tag-amber">Dynamic Programming</span></td>
+        <td style="color:var(--accent4)">O(n²)</td>
+        <td style="color:#f87171">O(2ⁿ)</td>
+        <td>O(n)</td>
+        <td><span class="tag tag-green">Verified ✓</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Key takeaways -->
+  <h3 style="font-size:1rem;margin:2rem 0 1rem">💡 Key Takeaways</h3>
+  <div class="grid2">
+    <div class="step-box">
+      <div class="step-num" style="background:rgba(99,102,241,0.15);color:var(--accent1)">1</div>
+      <div>
+        <h4>Divide &amp; Conquer Power</h4>
+        <p>Modifying merge-sort to count split inversions achieves Θ(n log n) — a massive improvement over the obvious Θ(n²) approach. The key insight is counting during merge, not separately.</p>
+      </div>
+    </div>
+    <div class="step-box">
+      <div class="step-num" style="background:rgba(34,211,238,0.12);color:var(--accent2)">2</div>
+      <div>
+        <h4>Linear Time with Constant Space</h4>
+        <p>Boyer-Moore achieves O(n) time and O(1) space — remarkable for a non-trivial problem. The invariant proof shows that a majority element cannot be eliminated even in the worst cancellation scenario.</p>
+      </div>
+    </div>
+    <div class="step-box">
+      <div class="step-num" style="background:rgba(245,158,11,0.12);color:var(--accent3)">3</div>
+      <div>
+        <h4>Memoisation vs. Tabulation</h4>
+        <p>Both DP approaches give O(n²) for rod cutting, but bottom-up DP avoids recursion-stack overhead and naturally supports cut reconstruction via the s[] table without extra effort.</p>
+      </div>
+    </div>
+    <div class="step-box">
+      <div class="step-num" style="background:rgba(16,185,129,0.12);color:var(--accent4)">4</div>
+      <div>
+        <h4>Experimental vs. Theoretical</h4>
+        <p>All experimental results confirmed theoretical complexity predictions. Speedups grew with n exactly as expected: the DC inversion counter was 250× faster than brute force at n=10,000.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Implementation notes -->
+  <div class="card" style="margin-top:1rem">
+    <h3>Implementation &amp; Code Quality</h3>
+    <div style="font-size:0.875rem;line-height:1.8;margin-top:0.5rem">
+      All code written in <strong>C99</strong>, compiled with <code>gcc -O2 -Wall</code> with zero warnings.<br>
+      Every function is documented with <strong>purpose, invariants, time, and space complexity</strong>.<br>
+      Brute-force baselines included for correctness verification and experimental comparison.<br>
+      Random test data generated with controlled seeds; results are reproducible.
+    </div>
+  </div>
+
+  <div class="slide-nav">
+    <button class="btn-nav" onclick="goSlide(3)">← Prev</button>
+    <div class="slide-counter">5 / 5</div>
+    <button class="btn-nav" onclick="goSlide(0)">↺ Start</button>
+  </div>
+</div>
+
+<script>
+const SLIDES = 5;
+let current = 0;
+
+function goSlide(n) {
+  document.querySelectorAll('.slide').forEach((s,i) => {
+    s.classList.toggle('active', i === n);
+  });
+  document.querySelectorAll('.nav-tab').forEach((t,i) => {
+    t.classList.toggle('active', i === n);
+  });
+  document.getElementById('progress').style.width = ((n+1)/SLIDES*100) + '%';
+  current = n;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// Keyboard nav
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goSlide(Math.min(current+1, SLIDES-1));
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   goSlide(Math.max(current-1, 0));
+});
+</script>
+</body>
+</html>

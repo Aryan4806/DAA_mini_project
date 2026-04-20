@@ -1,0 +1,14 @@
+# Compiled binaries
+q1
+q2
+q3
+*.o
+*.out
+a.out
+
+# macOS
+.DS_Store
+
+# Editor directories
+.vscode/
+.idea/
